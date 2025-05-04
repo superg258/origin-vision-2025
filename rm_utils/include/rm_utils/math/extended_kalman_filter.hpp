@@ -34,7 +34,11 @@ namespace fyt {
 // N_Z: measurement vector dimension
 // PredicFunc: process nonlinear vector function
 // MeasureFunc: observation nonlinear vector function
-template <int N_X, int N_Z, class PredicFunc, class MeasureFunc>
+template <int N_X, int N_Z, 
+          class PredicFunc, 
+          class MeasureFunc,
+          class UpdateQFunc = std::function<Eigen::Matrix<double, N_X, N_X>(const Eigen::Matrix<double, N_X, 1>&)>
+         >
 class ExtendedKalmanFilter {
 public:
   ExtendedKalmanFilter() = default;
@@ -46,7 +50,6 @@ public:
   using MatrixX1 = Eigen::Matrix<double, N_X, 1>;
   using MatrixZ1 = Eigen::Matrix<double, N_Z, 1>;
 
-  using UpdateQFunc = std::function<MatrixXX()>;
   using UpdateRFunc = std::function<MatrixZZ(const MatrixZ1 &z)>;
 
   explicit ExtendedKalmanFilter(const PredicFunc &f,
@@ -82,7 +85,7 @@ public:
       F.block(i, 0, 1, N_X) = x_p_jet[i].v.transpose();
     }
 
-    Q = update_Q();
+    Q = update_Q(x_pri);
     P_pri = F * P_post * F.transpose() + Q;
     x_post = x_pri;
 
