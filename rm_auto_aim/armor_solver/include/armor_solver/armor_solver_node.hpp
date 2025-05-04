@@ -72,7 +72,7 @@ private:
   double dt_;
 
   // Armor tracker
-  double s2qx_, s2qy_, s2qz_, s2qyaw_, s2qr_, s2qd_zc_;
+  double s2qxy_max_, s2qxy_min_, s2qz_, s2qyaw_max_, s2qyaw_min_, s2qr_, s2qd_zc_;
   double r_x_, r_y_, r_z_, r_yaw_;
   double lost_time_thres_;
   std::unique_ptr<Tracker> tracker_;

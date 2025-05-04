@@ -17,7 +17,7 @@
 
 #include <ceres/ceres.h>
 
-#include "rm_utils/math/extended_kalman_filter.hpp"
+#include "rm_utils/math/extended_kalman_filter_rune.hpp"
 
 namespace fyt::rune {
 

@@ -57,6 +57,9 @@ void Tracker::init(const Armors::SharedPtr &armors_msg) noexcept {
       min_distance = armor.distance_to_image_center;
       tracked_armor = armor;
     }
+    if (armor.type == "large") {
+      tracked_armor = armor;
+    }
   }
 
   initEKF(tracked_armor);

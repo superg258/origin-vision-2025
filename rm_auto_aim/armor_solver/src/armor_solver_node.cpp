@@ -51,23 +51,28 @@ ArmorSolverNode::ArmorSolverNode(const rclcpp::NodeOptions &options)
   // h - Observation function
   auto h = Measure();
   // update_Q - process noise covariance matrix
-  s2qx_ = declare_parameter("ekf.sigma2_q_x", 20.0);
-  s2qy_ = declare_parameter("ekf.sigma2_q_y", 20.0);
-  s2qz_ = declare_parameter("ekf.sigma2_q_z", 20.0);
-  s2qyaw_ = declare_parameter("ekf.sigma2_q_yaw", 100.0);
+  s2qxy_max_ = declare_parameter("ekf.sigma2_q_xy_max", 0.1);
+  s2qxy_min_ = declare_parameter("ekf.sigma2_q_xy_min", 0.05);
+  s2qz_ = declare_parameter("ekf.sigma2_q_z", 0.1);
+  s2qyaw_max_ = declare_parameter("ekf.sigma2_q_yaw_max", 10.0);
+  s2qyaw_min_ = declare_parameter("ekf.sigma2_q_yaw_min", 5.0);
   s2qr_ = declare_parameter("ekf.sigma2_q_r", 800.0);
   s2qd_zc_ = declare_parameter("ekf.sigma2_q_d_zc", 800.0);
 
-  auto u_q = [this]() {
+  auto u_q = [this](const Eigen::VectorXd & x_p) {
     Eigen::Matrix<double, X_N, X_N> q;
-    double t = dt_, x = s2qx_, y = s2qy_, z = s2qz_, yaw = s2qyaw_, r = s2qr_, d_zc=s2qd_zc_;
+    double vx = x_p(1), vy = x_p(4), v_yaw = x_p(9);
+    double dx = pow(pow(vx, 2) + pow(vy, 2), 0.5);
+    double dy = abs(v_yaw);
+    double x, y, z = s2qz_;
+    x = exp(-dy) * (s2qxy_max_ - s2qxy_min_) + s2qxy_min_;
+    y = exp(-dx) * (s2qyaw_max_ - s2qyaw_min_) + s2qyaw_min_;
+    double t = dt_, r = s2qr_, d_zc=s2qd_zc_;
     double q_x_x = pow(t, 5) / 20 * x, q_x_vx = pow(t, 4) / 8 * x, q_x_ax = pow(t, 3) / 6 * x;
     double q_vx_vx = pow(t, 3) / 3 * x, q_vx_ax = pow(t, 2) / 2 * x, q_ax_ax = t * x;
-    double q_y_y = pow(t, 5) / 20 * y, q_y_vy = pow(t, 4) / 8 * y, q_y_ay = pow(t, 3) / 6 * y;
-    double q_vy_vy = pow(t, 3) / 3 * y, q_vy_ay = pow(t, 2) / 2 * y, q_ay_ay = t * y;
     double q_z_z = pow(t, 4) / 4 * z, q_z_vz = pow(t, 3) / 2 * z, q_vz_vz = pow(t, 2) * z;
-    double q_yaw_yaw = pow(t, 4) / 4 * yaw, q_yaw_vyaw = pow(t, 3) / 2 * yaw,
-           q_vyaw_vyaw = pow(t, 2) * yaw;
+    double q_yaw_yaw = pow(t, 4) / 4 * y, q_yaw_vyaw = pow(t, 3) / 2 * y,
+           q_vyaw_vyaw = pow(t, 2) * y;
     double q_r = pow(t, 4) / 4 * r;
     double q_d_zc = pow(t, 4) / 4 * d_zc;
     // clang-format off
@@ -75,9 +80,9 @@ ArmorSolverNode::ArmorSolverNode(const rclcpp::NodeOptions &options)
     q <<  q_x_x,  q_x_vx,  q_x_ax,  0,      0,       0,       0,      0,       0,          0,           0,       0,
           q_x_vx, q_vx_vx, q_vx_ax, 0,      0,       0,       0,      0,       0,          0,           0,       0,
           q_x_ax, q_vx_ax, q_ax_ax, 0,      0,       0,       0,      0,       0,          0,           0,       0,
-          0,      0,       0,       q_y_y,  q_y_vy,  q_y_ay,  0,      0,       0,          0,           0,       0,
-          0,      0,       0,       q_y_vy, q_vy_vy, q_vy_ay, 0,      0,       0,          0,           0,       0,
-          0,      0,       0,       q_y_ay, q_vy_ay, q_ay_ay, 0,      0,       0,          0,           0,       0,
+          0,      0,       0,       q_x_x,  q_x_vx,  q_x_ax,  0,      0,       0,          0,           0,       0,
+          0,      0,       0,       q_x_vx, q_vx_vx, q_vx_ax, 0,      0,       0,          0,           0,       0,
+          0,      0,       0,       q_x_ax, q_vx_ax, q_ax_ax, 0,      0,       0,          0,           0,       0,
           0,      0,       0,       0,      0,       0,       q_z_z,  q_z_vz,  0,          0,           0,       0,
           0,      0,       0,       0,      0,       0,       q_z_vz, q_vz_vz, 0,          0,           0,       0,
           0,      0,       0,       0,      0,       0,       0,      0,       q_yaw_yaw,  q_yaw_vyaw,  0,       0,

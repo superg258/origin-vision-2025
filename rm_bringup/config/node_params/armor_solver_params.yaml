@@ -5,8 +5,8 @@
     max_armor_distance: 10.0
 
     ekf:
-      sigma2_q_x: 1.0
-      sigma2_q_y: 1.0
+      sigma2_q_xy_max: 5.0
+      sigma2_q_xy_min: 0.5
       sigma2_q_z: 0.07
       sigma2_q_yaw: 8.5
       sigma2_q_r: 76.0

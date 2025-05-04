@@ -39,7 +39,7 @@
 #include "rm_interfaces/msg/gimbal_cmd.hpp"
 #include "rm_interfaces/msg/rune_target.hpp"
 #include "rm_utils/logger/log.hpp"
-#include "rm_utils/math/extended_kalman_filter.hpp"
+#include "rm_utils/math/extended_kalman_filter_rune.hpp"
 #include "rm_utils/math/pnp_solver.hpp"
 #include "rm_utils/math/trajectory_compensator.hpp"
 #include "rm_utils/math/manual_compensator.hpp"

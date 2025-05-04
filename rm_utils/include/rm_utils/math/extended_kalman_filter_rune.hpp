@@ -82,7 +82,7 @@ public:
       F.block(i, 0, 1, N_X) = x_p_jet[i].v.transpose();
     }
 
-    Q = update_Q(x_pri);  // 传递预测状态 x_pri 作为参数
+    Q = update_Q();
     P_pri = F * P_post * F.transpose() + Q;
     x_post = x_pri;
 
