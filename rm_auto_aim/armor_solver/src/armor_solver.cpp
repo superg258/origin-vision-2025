@@ -91,37 +91,15 @@ rm_interfaces::msg::GimbalCmd Solver::solve(const rm_interfaces::msg::Target &ta
     throw ex;
   }
 
-  Eigen::Vector3d current_velocity(
-    target.velocity.x, target.velocity.y, target.velocity.z
-  );
-
-  //EMA线速度平滑
-  if (last_linear_velocity_.norm() > 1e-6) {
-    current_velocity = velocity_alpha_ * current_velocity + (1 - velocity_alpha_) * last_linear_velocity_;
-  }
-  last_linear_velocity_ = current_velocity;
-
-  //异常值检测
-  double max_accel = 4.0;
-  double time_diff = (current_time - rclcpp::Time(target.header.stamp)).seconds();
-  double velocity_diff_sq = 
-    pow(current_velocity[0] - last_linear_velocity_[0], 2) + 
-    pow(current_velocity[1] - last_linear_velocity_[1], 2);
-  double acceleration = sqrt(velocity_diff_sq) / time_diff;
-  if (acceleration > max_accel) {
-    current_velocity[0] = last_linear_velocity_[0];
-    current_velocity[1] = last_linear_velocity_[1];
-  }
-
   // Use flying time to approximately predict the position of target
   Eigen::Vector3d target_position(target.position.x, target.position.y, target.position.z);
   double target_yaw = target.yaw;
   double flying_time = trajectory_compensator_->getFlyingTime(target_position);
   double dt =
     (current_time - rclcpp::Time(target.header.stamp)).seconds() + flying_time + prediction_delay_;
-  target_position.x() += dt * current_velocity(0);
-  target_position.y() += dt * current_velocity(1);
-  target_position.z() += dt * current_velocity(2);
+  target_position.x() += dt * target.velocity.x;
+  target_position.y() += dt * target.velocity.y;
+  target_position.z() += dt * target.velocity.z;
   target_yaw += dt * target.v_yaw;
 
   // Choose the best armor to shoot

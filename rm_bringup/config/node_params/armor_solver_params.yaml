@@ -5,16 +5,17 @@
     max_armor_distance: 10.0
 
     ekf:
-      sigma2_q_xy_max: 5.0
-      sigma2_q_xy_min: 0.5
+      sigma2_q_xy_max: 0.06
+      sigma2_q_xy_min: 0.04
       sigma2_q_z: 0.07
-      sigma2_q_yaw: 8.5
-      sigma2_q_r: 76.0
+      sigma2_q_yaw_max: 3.0
+      sigma2_q_yaw_min: 1.0
+      sigma2_q_r: 75.0
 
-      r_x: 0.0003 
-      r_y: 0.0003
-      r_z: 0.0009
-      r_yaw: 0.0065
+      r_x: 0.0005
+      r_y: 0.0005
+      r_z: 0.001
+      r_yaw: 0.007
 
     tracker:
       max_match_distance: 0.7
@@ -24,18 +25,16 @@
       lost_time_thres: 0.8
     
     solver:
-      prediction_delay: 0.01
+      prediction_delay: 0.03
       controller_delay: 0.0
       max_tracking_v_yaw: 20.0 #转速(rad/s)大于这个值时瞄准机器人中心 
-      side_angle: 35.0 
-      bullet_speed: 22.5
+      side_angle: 22.5 
+      bullet_speed: 23.5
       compenstator_type: "ideal"
       gravity: 10.0
       resistance: 0.092
       iteration_times: 20 # 补偿的迭代次数
       # ["距离下限, 距离上限, 高度下限, 高度下限, pitch轴补偿值"]
-      velocity_alpha: 0.6
-      max_accel: 4.0
       pitch_offset: [
         "5.0 6.0 -1.0 0.4 0.0",
         "5.0 6.0  0.4 0.8 0.0",
