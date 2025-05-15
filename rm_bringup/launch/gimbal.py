@@ -187,7 +187,7 @@ def receive_message():
                 gimbal_msg.pitch = parsed_data[0]
                 gimbal_msg.roll  = parsed_data[1]
                 gimbal_msg.yaw  = parsed_data[2]
-                gimbal_msg.mode= 0
+                gimbal_msg.mode=  parsed_data[3]
                 #     # 发布消息
                 print(gimbal_msg.mode)
                 

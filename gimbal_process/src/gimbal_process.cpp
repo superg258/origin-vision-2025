@@ -15,10 +15,8 @@ public:
     rune_sub_ = create_subscription<rm_interfaces::msg::GimbalCmd>(
       "/rune_solver/cmd_gimbal", sensor_qos ,
       [this](const rm_interfaces::msg::GimbalCmd::SharedPtr msg) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        rune_cmd_ = *msg;
+        processAndPublish(msg);
       });
-
     // 订阅云台状态
     gimbal_status_sub_ = create_subscription<rm_interfaces::msg::Gimbal>(
       "/gimbal_status", 10,
@@ -43,11 +41,13 @@ void processAndPublish(const rm_interfaces::msg::GimbalCmd::SharedPtr input) {
   
   std::lock_guard<std::mutex> lock(mutex_);
   auto output = std::make_unique<rm_interfaces::msg::GimbalCmd>(*input);
-  int vision_mode = last_gimbal_status_.mode;
-  if (vision_mode >1) {
-     auto output = std::make_unique<rm_interfaces::msg::GimbalCmd>(rune_cmd_);
+  if(input->distance < 0.5) {
+    output->pitch = 0.0;
+    output->yaw = 0.0;
   }
-
+  if (abs(input->yaw_diff) > 60) {
+    output->yaw = 0.0;
+  }
   // 发布处理后的指令
   processed_pub_->publish(std::move(output));
 }

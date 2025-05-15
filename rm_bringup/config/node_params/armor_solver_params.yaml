@@ -10,7 +10,7 @@
       sigma2_q_z: 0.07
       sigma2_q_yaw_max: 3.0
       sigma2_q_yaw_min: 1.0
-      sigma2_q_r: 75.0
+      sigma2_q_r: 68.0
 
       r_x: 0.0005
       r_y: 0.0005
@@ -28,7 +28,7 @@
       prediction_delay: 0.03
       controller_delay: 0.0
       max_tracking_v_yaw: 20.0 #转速(rad/s)大于这个值时瞄准机器人中心 
-      side_angle: 22.5 
+      side_angle: 15.5 
       bullet_speed: 23.5
       compenstator_type: "ideal"
       gravity: 10.0

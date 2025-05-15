@@ -49,6 +49,18 @@ void Tracker::init(const Armors::SharedPtr &armors_msg) noexcept {
     return;
   }
 
+  for (const auto &armor : armors_msg->armors) {
+    if (armor.number == "1") {
+      tracked_armor = armor;
+      initEKF(tracked_armor);
+      tracked_id = "1";
+      tracker_state = DETECTING;
+      tracked_armors_num = ArmorsNum::NORMAL_4; // 根据实际情况设置
+      FYT_INFO("armor_solver", "Tracking HERO initiated!");
+      return;
+    }
+  }
+
   // Simply choose the armor that is closest to image center
   double min_distance = DBL_MAX;
   tracked_armor = armors_msg->armors[0];
@@ -79,6 +91,23 @@ void Tracker::init(const Armors::SharedPtr &armors_msg) noexcept {
 }
 
 void Tracker::update(const Armors::SharedPtr &armors_msg) noexcept {
+
+  bool hero_detected = false;
+  Armor hero_armor;
+  for (const auto &armor : armors_msg->armors) {
+    if (armor.number == "1") {
+      hero_detected = true;
+      hero_armor = armor;
+      break;
+    }
+  }
+
+  if (hero_detected && tracked_id != "1") {
+    auto hero_armors = std::make_shared<Armors>();
+    hero_armors->armors.push_back(hero_armor);
+    init(hero_armors);
+    return;
+  }
   // KF predict
   Eigen::VectorXd ekf_prediction = ekf->predict();
 
