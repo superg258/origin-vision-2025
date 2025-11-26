@@ -1,10 +1,12 @@
 # rm_rune
 
-FYT视觉24赛季能量机关识别和预测算法ROS2功能包
+FYT/Origin 视觉赛季能量机关识别和预测算法包。保留上一赛季的节点接口，并补充本赛季与自瞄一致的参数/日志风格。
 
-## 维护者及开源许可证
+- `rune_detector`：图像预处理 + OpenVINO 推理，输出待击打扇叶的关键点。
+- `rune_solver`：卡尔曼滤波、曲线拟合与弹道补偿，输出云台控制指令。
+- 支持异步推理、自动大小符判断与可配置的弹道模型，便于不同枪口速度与延迟场景下快速调参。
 
-Maintainer : Chengfu Zou,  chengfuzou@outlook.com
+Maintainer: ECUST Origin Vision Group
 
 ```
 Licensed under the Apache License, Version 2.0 (the "License");
